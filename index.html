@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Examen civique · Entraînement QCM (CSP)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marianne:wght@400;500;700&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F6FB;--bg2:#EDF0F8;--surface:#FFFFFF;--paper:#FBFAF6;
+    --ink:#152033;--ink2:#384663;--muted:#6A7593;--line:#E3E8F1;
+    --bleu:#000091;--bleu2:#1212A8;--rouge:#E1000F;--blanc:#fff;
+    --ok:#18753C;--okbg:#E3F6E9;--bad:#CE0500;--badbg:#FEECEB;
+    --display:'Cormorant Garamond',Georgia,serif;
+    --body:'Marianne','Inter',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:var(--body);color:var(--ink);line-height:1.55;background:linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;padding-bottom:60px}
+  .wrap{max-width:820px;margin:0 auto;padding:0 18px}
+  h1,h2,h3{margin:0}
+  /* header */
+  .topbar{background:var(--blanc);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+  .topbar .row{display:flex;align-items:center;gap:12px;height:58px}
+  .flag{width:26px;height:18px;border-radius:3px;overflow:hidden;display:flex;flex:none;box-shadow:0 0 0 1px var(--line)}
+  .flag i{flex:1}.flag .b{background:var(--bleu)}.flag .w{background:#fff}.flag .r{background:var(--rouge)}
+  .brand{font-weight:700;font-size:16px;letter-spacing:-.01em}
+  .brand small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+  .topbar .home{margin-left:10px;font-size:13px;color:var(--bleu);font-weight:600;cursor:pointer;background:none;border:none;font-family:var(--body)}
+  /* hero */
+  .hero{padding:40px 0 8px;text-align:center}
+  .hero .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--bleu);font-weight:700}
+  .hero h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,6vw,46px);margin:10px 0 8px}
+  .hero p{color:var(--ink2);font-size:15px;max-width:560px;margin:0 auto}
+  .meta-strip{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .ms{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:13px;color:var(--ink2)}
+  .ms b{color:var(--bleu)}
+  /* mode cards */
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0}
+  @media(max-width:620px){.modes{grid-template-columns:1fr}}
+  .mode{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;cursor:pointer;transition:transform .14s,box-shadow .14s,border-color .14s}
+  .mode:hover{transform:translateY(-3px);box-shadow:0 18px 36px -26px rgba(0,0,145,.4);border-color:var(--bleu)}
+  .mode .mi{font-size:26px}
+  .mode h3{font-size:19px;margin:8px 0 5px}
+  .mode p{font-size:13.5px;color:var(--muted);margin:0}
+  .opts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .opts button{font-family:var(--body);font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:9px;padding:7px 13px;cursor:pointer}
+  .opts button:hover{border-color:var(--bleu);color:var(--bleu)}
+  /* theme list */
+  .themes{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .theme-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px 16px;cursor:pointer;transition:.14s}
+  .theme-row:hover{border-color:var(--bleu);transform:translateX(2px)}
+  .theme-row .tnum{width:30px;height:30px;border-radius:8px;background:var(--bleu);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+  .theme-row .tt{font-weight:600;font-size:15px}
+  .theme-row .tc{margin-left:auto;font-size:12.5px;color:var(--muted)}
+  /* exam header bar */
+  .exam-bar{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:12px 16px;margin:18px 0;position:sticky;top:58px;z-index:20}
+  .exam-bar .title{font-weight:700;font-size:15px}
+  .exam-bar .timer{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;font-size:16px;color:var(--bleu)}
+  .exam-bar .timer.warn{color:var(--rouge)}
+  .exam-bar .prog{font-size:13px;color:var(--muted)}
+  /* question */
+  .q{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:18px 18px;margin:14px 0}
+  .q .qhead{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+  .q .qn{font-weight:700;color:var(--bleu);flex:none;font-variant-numeric:tabular-nums}
+  .q .qt{font-weight:600;font-size:15.5px;line-height:1.4}
+  .q .qtheme{font-size:11px;color:var(--muted);margin-top:4px}
+  .opt{display:flex;align-items:flex-start;gap:11px;border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin:8px 0;cursor:pointer;font-size:14.5px;transition:.12s;background:#fff}
+  .opt:hover{border-color:var(--bleu)}
+  .opt .mk{width:22px;height:22px;border-radius:50%;border:2px solid #C2CADF;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+  .opt.sel{border-color:var(--bleu);background:#F0F0FB}
+  .opt.sel .mk{background:var(--bleu);border-color:var(--bleu)}
+  .opt.ans{border-color:var(--ok);background:var(--okbg)}.opt.ans .mk{background:var(--ok);border-color:var(--ok)}
+  .opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .mk{background:var(--bad);border-color:var(--bad)}
+  .q.locked .opt{cursor:default}
+  .expl{display:none;margin-top:12px;background:#F5F8FD;border:1px solid #E1E8F3;border-radius:14px;padding:14px 16px}
+  .q.locked .expl{display:block}
+  .expl-h{font-size:12px;font-weight:700;color:var(--bleu);letter-spacing:.02em;margin-bottom:9px}
+  .expl p{margin:0 0 9px;font-size:13.5px;line-height:1.65}
+  .expl p:last-child{margin-bottom:0}
+  .expl .lang{display:inline-block;font-size:10px;font-weight:700;color:#fff;border-radius:5px;padding:1px 6px;margin-right:8px;vertical-align:1px;letter-spacing:.03em}
+  .expl .lang.fr{background:var(--bleu)}
+  .expl .lang.zh{background:var(--rouge)}
+  .expl-fr{color:var(--ink)}
+  .expl-zh{color:var(--ink2)}
+  /* buttons */
+  .btn{font-family:var(--body);font-weight:600;font-size:15px;border:none;cursor:pointer;padding:13px 22px;border-radius:12px;color:#fff;background:var(--bleu);transition:transform .12s}
+  .btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .btn.ghost{background:#fff;color:var(--bleu);border:1px solid var(--line)}
+  .btn.block{display:block;width:100%;margin:20px 0}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:24px 0}
+  /* result */
+  .result{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:30px;text-align:center;margin:18px 0}
+  .result .score{font-family:var(--display);font-weight:700;font-size:70px;line-height:1}
+  .result .score small{font-size:30px;color:var(--muted)}
+  .result .pct{font-size:18px;font-weight:700;margin-top:6px}
+  .result .pct.good{color:var(--ok)}.result .pct.mid{color:#B45309}.result .pct.low{color:var(--bad)}
+  .result .msg{color:var(--ink2);font-size:14px;margin-top:10px}
+  .bar{height:12px;border-radius:99px;background:var(--bg2);overflow:hidden;margin:16px 0 4px}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--bleu),var(--rouge))}
+  .view{display:none}.view.active{display:block}
+  /* mobile tap reliability */
+  button,.opt,.theme-row,.mode,.ex-tab,.home,.opts button,.profile-card,.profile-chip{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,145,.15)}
+  .opt{min-height:46px}.theme-row{min-height:52px}
+  /* profile gate (Netflix-style) */
+  .gate{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 80% at 50% 0%,#1a2342,#0b1020);display:none;align-items:center;justify-content:center;padding:24px}
+  .gate.show{display:flex}
+  .gate-inner{text-align:center;max-width:540px;width:100%}
+  .gate-inner h2{font-family:var(--display);font-weight:700;font-size:clamp(26px,6vw,40px);color:#fff;margin:18px 0 8px}
+  .gate-inner p{color:#aeb6cc;font-size:14px;line-height:1.6;margin:0 0 32px}
+  .profile-cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+  .profile-card{cursor:pointer;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:13px;padding:8px;border-radius:16px;transition:transform .15s;font-family:var(--body)}
+  .profile-card:hover{transform:translateY(-4px)}
+  .pc-avatar{width:108px;height:108px;border-radius:18px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:52px;color:#fff;box-shadow:0 16px 32px -12px rgba(0,0,0,.6);border:3px solid transparent;transition:border-color .15s}
+  .profile-card:hover .pc-avatar,.profile-card:focus-visible .pc-avatar{border-color:#fff}
+  .pc-label{color:#cdd3e4;font-size:17px;font-weight:600}
+  .profile-card:hover .pc-label{color:#fff}
+  @media(max-width:420px){.pc-avatar{width:88px;height:88px;font-size:42px}.profile-cards{gap:16px}}
+  /* profile chip */
+  .profile-chip{display:none;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 4px;cursor:pointer;font-family:var(--body);margin-left:auto}
+  .profile-chip .pc-av{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;font-family:var(--display)}
+  .profile-chip .pc-name{font-size:13px;font-weight:600;color:var(--ink)}
+  .profile-chip .pc-caret{font-size:11px;color:var(--muted)}
+  .note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:18px;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+  .sources{margin-top:30px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font-size:13px}
+  .sources b{display:block;margin-bottom:8px;color:var(--ink);font-size:13px}
+  .sources a{display:block;color:var(--bleu);margin:5px 0;word-break:break-word;line-height:1.5}
+  .sources a:hover{text-decoration:underline}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.26s;z-index:60}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  :focus-visible{outline:3px solid rgba(0,0,145,.4);outline-offset:2px;border-radius:8px}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap row">
+  <span class="flag"><i class="b"></i><i class="w"></i><i class="r"></i></span>
+  <span class="brand">Examen civique — Entraînement<small>Carte de séjour pluriannuelle (CSP) · QCM</small></span>
+  <button class="profile-chip" id="profileChip"><span class="pc-av">I</span><span class="pc-name">Isa</span><span class="pc-caret">▾</span></button>
+  <button class="home" id="homeBtn">Accueil</button>
+</div></div>
+
+<!-- HOME -->
+<div class="view active" id="v-home"><div class="wrap">
+  <div class="hero">
+    <div class="kicker">Préparation au test de connaissances</div>
+    <h1>Entraînez-vous à l'examen civique</h1>
+    <p>Toutes les questions de connaissances de la liste officielle, transformées en QCM (4 réponses, 1 seule correcte), avec correction et explication. Des questions supplémentaires similaires ont été ajoutées pour l'entraînement.</p>
+    <div class="meta-strip">
+      <div class="ms"><b id="totalQ">0</b> questions</div>
+      <div class="ms"><b>5</b> thèmes officiels</div>
+      <div class="ms"><b>QCM</b> · 4 choix</div>
+    </div>
+  </div>
+
+  <div class="modes">
+    <div class="mode" id="modeExam">
+      <div class="mi">📝</div>
+      <h3>Examen blanc</h3>
+      <p>Tirage aléatoire de questions, chronométré, noté à la fin avec correction complète.</p>
+      <div class="opts">
+        <button data-n="20">20 questions</button>
+        <button data-n="30">30 questions</button>
+        <button data-n="40">40 questions</button>
+      </div>
+    </div>
+    <div class="mode" id="modeReviseCard">
+      <div class="mi">📚</div>
+      <h3>Réviser par thème</h3>
+      <p>Toutes les questions d'un thème, avec correction immédiate dès que vous répondez.</p>
+      <div class="opts"><button id="goThemes">Choisir un thème →</button></div>
+    </div>
+    <div class="mode" id="modeMistakes">
+      <div class="mi">🔁</div>
+      <h3>错题复习 · Mes erreurs</h3>
+      <p>只重做你做错的题；答对后自动移除，专攻薄弱点、强化记忆。</p>
+      <div class="opts"><button id="goMistakes">复习错题 (<span id="mistakeCount">0</span>) →</button></div>
+    </div>
+  </div>
+
+  <div id="themeList" style="display:none">
+    <h2 style="font-size:18px;margin:18px 0 4px">Choisir un thème</h2>
+    <div class="themes" id="themes"></div>
+  </div>
+
+  <div class="sources">
+    <b>Sources</b>
+    <a href="https://formation-civique.interieur.gouv.fr/examen-civique/liste-officielle-des-questions-de-connaissance-csp/" target="_blank" rel="noopener">Liste officielle des questions de connaissance — Ministère de l'Intérieur (formation-civique.interieur.gouv.fr)</a>
+    <a href="https://www.ensemble-en-france.org/en/free-french-beginner-civics-exam-quiz/" target="_blank" rel="noopener">Quiz d'entraînement — Ensemble en France (ensemble-en-france.org)</a>
+  </div>
+  <div class="note">
+    ⚠️ Outil d'entraînement non officiel. Les questions reprennent la liste publiée puis y ajoutent des variantes ; les réponses ont été rédigées à partir de faits établis sur la France et la République. Vérifiez toujours avec une source officielle (votre préfecture / l'organisme examinateur) avant l'examen. L'examen réel comporte aussi des « mises en situation » non publiques.
+  </div>
+</div></div>
+
+<!-- EXAM -->
+<div class="view" id="v-exam"><div class="wrap">
+  <div class="exam-bar">
+    <span class="title" id="examTitle">Examen blanc</span>
+    <span class="prog" id="examProg">0 / 0 répondues</span>
+    <span class="timer" id="examTimer">00:00</span>
+  </div>
+  <div id="examBody"></div>
+  <button class="btn block" id="submitExam">Terminer et corriger</button>
+</div></div>
+
+<!-- RESULT -->
+<div class="view" id="v-result"><div class="wrap">
+  <div class="result">
+    <div class="score"><span id="rScore">0</span><small>/<span id="rTotal">0</span></small></div>
+    <div class="bar"><i id="rBar" style="width:0%"></i></div>
+    <div class="pct" id="rPct">0 %</div>
+    <div class="msg" id="rMsg"></div>
+  </div>
+  <div class="actions">
+    <button class="btn ghost" id="reviewBtn">Revoir mes réponses</button>
+    <button class="btn" id="retryBtn">Recommencer</button>
+  </div>
+  <div id="reviewBody" style="display:none"></div>
+</div></div>
+
+<!-- REVISE -->
+<div class="view" id="v-revise"><div class="wrap">
+  <div class="exam-bar"><span class="title" id="revTitle">Thème</span><span class="prog" id="revProg"></span></div>
+  <div id="reviseBody"></div>
+  <button class="btn ghost block" id="revBack">← Retour aux thèmes</button>
+</div></div>
+
+<div class="gate" id="profileGate">
+  <div class="gate-inner">
+    <span class="flag" style="margin:0 auto;width:40px;height:27px"><i class="b"></i><i class="w"></i><i class="r"></i></span>
+    <h2>Qui révise ? · 谁在复习？</h2>
+    <p>Choisissez votre profil. Vos scores et vos erreurs sont enregistrés séparément.<br>选择你的档案，成绩与错题会分开保存。</p>
+    <div class="profile-cards">
+      <button class="profile-card" data-user="Isa"><div class="pc-avatar" style="background:linear-gradient(135deg,#2F4DBE,#1212A8)">I</div><div class="pc-label">Isa</div></button>
+      <button class="profile-card" data-user="Longhu"><div class="pc-avatar" style="background:linear-gradient(135deg,#E1000F,#A30009)">L</div><div class="pc-label">Longhu</div></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ DATA ============
+   Q(question, [options], answerIndex, explanation)
+   First option is NOT necessarily the answer — answerIndex says which.
+   Here, to author quickly, the CORRECT answer is written first (index 0)
+   and options are shuffled at render time, so position is never a clue. */
+const THEMES=[
+ "Principes et valeurs de la République",
+ "Système institutionnel et politique",
+ "Droits et devoirs",
+ "Histoire, géographie et culture",
+ "Vivre dans la société française"
+];
+function Q(q,o,e){return {q,o,e};} // o[0] is the correct answer
+
+const BANK=[/*theme index assigned below*/];
+function add(th,arr){arr.forEach(x=>{x.th=th;BANK.push(x);});}
+
+/* ---- THÈME 1 : Principes et valeurs ---- */
+add(0,[
+ Q("À quoi correspond la date du 14 juillet ?",["La prise de la Bastille en 1789","La fin de la Seconde Guerre mondiale","La signature de la Constitution","La libération de Paris"],"Le 14 juillet 1789, le peuple prend la Bastille ; c'est la fête nationale."),
+ Q("Quel est l'un des symboles de la République française ?",["Marianne","L'aigle","La rose","Le lion"],"Marianne incarne la République ; autres symboles : drapeau, Marseillaise, devise."),
+ Q("Le principe d'égalité signifie que :",["tous les citoyens sont égaux devant la loi","tout le monde gagne le même salaire","chacun fait ce qu'il veut","les plus âgés décident"],"Égalité = mêmes droits et mêmes devoirs devant la loi."),
+ Q("« Liberté, égalité, fraternité », c'est :",["la devise de la République française","l'hymne national","le titre de la Constitution","une loi de 1905"],"C'est la devise de la République."),
+ Q("A-t-on le droit d'insulter publiquement quelqu'un parce qu'il est différent (handicap, apparence, sexe…) ?",["Non, c'est interdit et puni par la loi","Oui, c'est la liberté d'expression","Oui, si c'est pour plaisanter","Seulement en privé"],"L'injure et la discrimination sont punies par la loi."),
+ Q("Certains métiers peuvent-ils être réservés aux hommes ?",["Non, femmes et hommes ont accès aux mêmes métiers","Oui, les métiers physiques","Oui, l'armée","Oui, la politique"],"Le principe d'égalité interdit ce type de discrimination."),
+ Q("De quand date la Constitution de la Ve République ?",["1958","1789","1905","1944"],"La Constitution de la Ve République date de 1958."),
+ Q("Le régime de la France est :",["une République","une monarchie","une dictature","un empire"],"La France est une République (démocratie)."),
+ Q("Lequel de ces symboles représente officiellement la République française ?",["Le drapeau bleu-blanc-rouge","Le drapeau rouge","L'aigle impérial","La fleur de lys"],"Le drapeau tricolore est un symbole officiel."),
+ Q("Où peut-on voir la devise de la République ?",["Sur les mairies et les écoles","Uniquement sur les billets de banque","Sur les plaques d'immatriculation","Nulle part"],"La devise figure sur les bâtiments publics (mairies, écoles…)."),
+ Q("Quels sont des symboles officiels de la République française ?",["Le drapeau tricolore et La Marseillaise","Le coq et la baguette","La tour Eiffel et le Louvre","Napoléon et de Gaulle"],"Symboles officiels : drapeau, hymne, Marianne, devise."),
+ Q("Qu'est-ce que l'égalité ?",["Les mêmes droits et devoirs pour tous","Le même physique pour tous","Le même travail pour tous","La même opinion pour tous"],"Égalité devant la loi, sans distinction."),
+ Q("Que signifie la liberté ?",["Pouvoir agir et penser librement dans le respect de la loi et d'autrui","Faire absolument tout ce qu'on veut","Ne pas travailler","Ne pas payer d'impôts"],"La liberté s'exerce dans le respect de la loi et des autres."),
+ Q("Que signifie le mot « fraternité » dans la devise française ?",["La solidarité et l'entraide entre les citoyens","La richesse","La force militaire","La famille uniquement"],"Fraternité = solidarité entre citoyens."),
+ Q("Quel animal est un symbole de la France ?",["Le coq","L'aigle","Le lion","L'ours"],"Le coq gaulois est un symbole de la France."),
+ Q("Quel est l'un des rôles des associations ?",["Permettre aux citoyens de s'engager et d'aider les autres","Faire des profits pour leurs membres","Remplacer l'État","Gouverner le pays"],"Les associations favorisent l'engagement et l'entraide."),
+ Q("Quel est le nom de l'hymne national ?",["La Marseillaise","La Parisienne","Le Chant des partisans","L'Internationale"],"L'hymne national est La Marseillaise."),
+ Q("Quel symbole de la République française est tricolore ?",["Le drapeau","Marianne","Le coq","L'hymne"],"Le drapeau est bleu, blanc, rouge."),
+ Q("Quelle est la date de la fête nationale française ?",["Le 14 juillet","Le 1er mai","Le 11 novembre","Le 8 mai"],"La fête nationale est le 14 juillet."),
+ Q("Quelle est la devise de la République française ?",["Liberté, Égalité, Fraternité","Travail, Famille, Patrie","Paix, Justice, Liberté","Unité, Force, Honneur"],"« Travail, Famille, Patrie » était la devise du régime de Vichy, pas de la République."),
+ Q("Quelle est la langue officielle de la République française ?",["Le français","L'anglais","Le latin","L'occitan"],"L'article 2 de la Constitution : « La langue de la République est le français »."),
+ Q("Quelle est la place de la langue française dans la République ?",["C'est la langue de la République (Constitution)","Une langue parmi d'autres, sans statut","Une langue régionale","Interdite dans l'administration"],"Le français est la langue de la République."),
+ Q("Quelle liberté permet à chacun d'exprimer ses idées ?",["La liberté d'expression","La liberté de circulation","La liberté de commerce","La liberté de réunion"],"C'est la liberté d'expression."),
+ Q("Quelle proposition est correcte ? La liberté d'expression :",["permet d'exprimer ses idées dans le respect de la loi","autorise à insulter les autres","permet de mentir devant un juge","n'existe pas en France"],"Elle a des limites : injure, diffamation, incitation à la haine sont punies."),
+ Q("Quelles sont les couleurs du drapeau français ?",["Bleu, blanc, rouge","Rouge, jaune, vert","Bleu, jaune, rouge","Blanc et rouge"],"Bleu, blanc, rouge."),
+ Q("Qu'est-ce que la Marseillaise ?",["L'hymne national français","Une danse traditionnelle","Un plat régional","Une ville du Sud"],"C'est l'hymne national."),
+ Q("Qu'est-ce qui est traditionnellement organisé sur les Champs-Élysées le 14 juillet ?",["Un défilé militaire","Un marathon","Un concert de rock","Une élection"],"Le défilé militaire du 14 juillet a lieu sur les Champs-Élysées."),
+ Q("Qui est Marianne ?",["Une figure qui représente la République française","Une reine de France","Une chanteuse célèbre","La première présidente"],"Marianne est l'allégorie de la République."),
+ Q("Une personne peut-elle changer librement de religion ?",["Oui, c'est une liberté garantie","Non, c'est interdit","Seulement une fois dans sa vie","Avec l'accord du maire"],"La liberté de conscience est garantie."),
+ Q("« La France est une République indivisible, ..., démocratique et sociale ». Complétez (article 1er) :",["laïque","royale","militaire","catholique"],"« indivisible, laïque, démocratique et sociale »."),
+ Q("En quelle année la loi de séparation des Églises et de l'État a-t-elle été votée ?",["1905","1789","1958","1848"],"La loi de laïcité date de 1905."),
+ Q("Que permet le principe de laïcité ?",["La liberté de croire ou de ne pas croire, et l'égalité des religions","D'interdire toutes les religions","De rendre une religion obligatoire","De favoriser une religion d'État"],"La laïcité garantit la liberté de conscience et la neutralité de l'État."),
+ Q("Quel droit est garanti par la laïcité ?",["La liberté de conscience","Le droit de vote","Le droit au travail","Le droit de propriété"],"La laïcité garantit la liberté de croire ou non."),
+ Q("Pourquoi le principe de laïcité doit-il être respecté à l'école ?",["Pour que tous les élèves soient égaux quelles que soient leurs croyances","Pour interdire d'apprendre","Pour favoriser une religion","Pour punir les croyants"],"La laïcité scolaire assure neutralité et égalité."),
+ Q("Qu'est-ce que la laïcité ?",["La séparation de l'État et des religions","Une religion d'État","L'interdiction de croire","Un parti politique"],"Séparation de l'État et des religions, neutralité publique."),
+ Q("Un enfant peut-il refuser d'aller à l'école pour une raison religieuse ?",["Non, l'instruction est obligatoire","Oui, toujours","Oui, le vendredi","Avec l'accord d'un ministre du culte"],"L'instruction est obligatoire de 3 à 16 ans."),
+ Q("Une personne a-t-elle le droit de ne pas croire en une religion ?",["Oui, c'est la liberté de conscience","Non","Seulement si elle le déclare en mairie","Avec une autorisation"],"La liberté de conscience inclut le droit de ne pas croire."),
+ /* extras */
+ Q("Quel jour célèbre-t-on la fête du Travail en France ?",["Le 1er mai","Le 14 juillet","Le 8 mai","Le 1er janvier"],"Le 1er mai est la fête du Travail (jour férié)."),
+ Q("Qui porte traditionnellement le bonnet phrygien ?",["Marianne","Napoléon","Le coq","Le préfet"],"Marianne est souvent représentée avec un bonnet phrygien."),
+ Q("L'égalité entre les femmes et les hommes est :",["un principe de la République","interdite par la loi","réservée à certaines régions","facultative"],"L'égalité femmes-hommes est un principe républicain."),
+ Q("Peut-on refuser d'embaucher quelqu'un à cause de son origine ?",["Non, c'est une discrimination interdite","Oui, c'est libre","Oui, dans le privé","Avec l'accord du maire"],"La discrimination à l'embauche est interdite et punie."),
+ Q("La laïcité impose aux agents du service public :",["une obligation de neutralité","de pratiquer une religion","de cacher leurs opinions politiques uniquement","rien de particulier"],"Les agents publics doivent être neutres en matière religieuse."),
+]);
+
+/* ---- THÈME 2 : Système institutionnel et politique ---- */
+add(1,[
+ Q("Qui nomme le Premier ministre ?",["Le président de la République","L'Assemblée nationale","Le peuple par référendum","Le Sénat"],"Le président de la République nomme le Premier ministre."),
+ Q("Le Parlement est composé :",["de l'Assemblée nationale et du Sénat","du président et du gouvernement","des préfets et des maires","des juges"],"Parlement = Assemblée nationale + Sénat."),
+ Q("Qu'est-ce que le pouvoir exécutif ? Le pouvoir :",["d'appliquer les lois et de gouverner","de voter les lois","de juger les affaires","d'écrire la Constitution"],"L'exécutif applique les lois (président + gouvernement)."),
+ Q("Les dirigeants sont élus par les citoyens dans :",["une démocratie","une dictature","une monarchie absolue","un empire"],"L'élection des dirigeants caractérise la démocratie."),
+ Q("A-t-on le droit de ne pas respecter une loi ?",["Non, la loi s'impose à tous","Oui, si on n'est pas d'accord","Oui, le week-end","Seulement pour les étrangers"],"Nul n'est censé ignorer la loi ; elle s'impose à tous."),
+ Q("Qui doit respecter la loi ?",["Toutes les personnes vivant en France","Seulement les citoyens français","Seulement les adultes","Seulement les étrangers"],"La loi s'applique à toute personne sur le territoire."),
+ Q("Quel est le rôle de l'autorité judiciaire ?",["Juger les litiges et faire appliquer la loi","Voter les lois","Nommer le président","Diriger l'armée"],"La justice tranche les litiges et protège les libertés."),
+ Q("Quel pouvoir détient un juge ? Le pouvoir :",["judiciaire","législatif","exécutif","militaire"],"Le juge exerce le pouvoir judiciaire."),
+ Q("L'autorité judiciaire est exercée par :",["les juges et les magistrats","les députés","les ministres","les préfets"],"Ce sont les magistrats qui rendent la justice."),
+ Q("Que se passe-t-il si un ministre ne respecte pas la loi ?",["Il peut être jugé, comme tout citoyen","Rien, il est protégé à vie","Il perd la nationalité","Il est automatiquement exilé"],"Personne n'est au-dessus de la loi."),
+ Q("Qui est élu lors des élections législatives ?",["Les députés","Le président","Les sénateurs","Le maire"],"Les législatives élisent les députés."),
+ Q("Combien de députés composent l'Assemblée nationale ?",["577","348","100","925"],"L'Assemblée nationale compte 577 députés."),
+ Q("Quand sont élus les sénateurs ?",["Tous les 3 ans, la moitié du Sénat est renouvelée","Tous les ans","Tous les 10 ans","Le même jour que le président"],"Mandat de 6 ans, renouvelé par moitié tous les 3 ans."),
+ Q("Qui est élu lors des élections municipales ?",["Les conseillers municipaux","Les députés","Le président","Les sénateurs"],"On élit les conseillers municipaux, qui élisent le maire."),
+ Q("Qui est élu lors des élections présidentielles ?",["Le président de la République","Le Premier ministre","Les députés","Le maire"],"On élit le président de la République."),
+ Q("À partir de quel âge a-t-on le droit de voter ?",["18 ans","16 ans","21 ans","15 ans"],"Le droit de vote s'acquiert à 18 ans."),
+ Q("Pour combien de temps est élu le président de la République ?",["5 ans","7 ans","4 ans","6 ans"],"Le mandat présidentiel est de 5 ans (quinquennat)."),
+ Q("Pour combien de temps sont élus les députés ?",["5 ans","6 ans","4 ans","7 ans"],"Les députés sont élus pour 5 ans."),
+ Q("Pour combien de temps sont élus les sénateurs ?",["6 ans","5 ans","9 ans","3 ans"],"Les sénateurs sont élus pour 6 ans."),
+ Q("Qui possède le pouvoir exécutif ?",["Le président de la République et le gouvernement","Le Parlement","Les juges","Le peuple directement"],"L'exécutif = président + gouvernement."),
+ Q("Quelle condition est nécessaire pour voter aux élections ?",["Être majeur, de nationalité française et inscrit sur les listes électorales","Payer une taxe","Être propriétaire","Être un homme"],"Majorité, nationalité (pour les scrutins nationaux) et inscription."),
+ Q("Qui peut voter aux élections en France ?",["Les citoyens français majeurs et inscrits","Tous les habitants sans condition","Seulement les élus","Les personnes de plus de 30 ans"],"Citoyens majeurs inscrits (UE aussi pour municipales/européennes)."),
+ Q("Que signifie « suffrage universel » ?",["Tous les citoyens ont le droit de voter","Seuls les riches votent","Seuls les hommes votent","Le vote est payant"],"Le suffrage universel = droit de vote pour tous les citoyens."),
+ Q("Concernant les partis politiques, quelle proposition est correcte ?",["Ils se forment et agissent librement dans le respect de la loi","Il n'en existe qu'un seul","Ils sont interdits","Ils dirigent les tribunaux"],"Les partis concourent librement à l'expression du suffrage."),
+ Q("Quel est le rôle des députés ?",["Voter les lois et contrôler le gouvernement","Juger les criminels","Nommer le président","Diriger les communes"],"Les députés votent la loi et contrôlent l'exécutif."),
+ Q("La séparation des pouvoirs : quels sont les trois pouvoirs concernés ?",["Exécutif, législatif, judiciaire","Militaire, religieux, civil","National, régional, local","Roi, peuple, armée"],"Les trois pouvoirs : exécutif, législatif, judiciaire."),
+ Q("Qui possède le pouvoir législatif ?",["Le Parlement (Assemblée nationale et Sénat)","Le président seul","Les juges","Les préfets"],"Le Parlement détient le pouvoir législatif."),
+ Q("Qui sanctionne l'auteur d'un vol ?",["Le juge","Le maire","Le préfet","Le président"],"C'est la justice (le juge) qui sanctionne."),
+ Q("Qui élit les députés ?",["Les citoyens","Le président","Les sénateurs","Les maires"],"Les députés sont élus par les citoyens au suffrage direct."),
+ Q("Qui vote les lois ?",["Le Parlement","Le président seul","Les juges","Le peuple directement"],"Le Parlement vote les lois."),
+ Q("Qui réside au palais de l'Élysée ?",["Le président de la République","Le Premier ministre","Le roi","Le maire de Paris"],"L'Élysée est la résidence du président."),
+ Q("Combien y a-t-il de départements en France ?",["101","96","13","36"],"La France compte 101 départements."),
+ Q("Qui représente l'État dans un département ?",["Le préfet","Le maire","Le député","Le juge"],"Le préfet représente l'État dans le département."),
+ Q("Qui dirige la commune ?",["Le maire","Le préfet","Le député","Le président"],"Le maire dirige la commune."),
+ Q("Est-ce que le président de la République a tous les pouvoirs ?",["Non, les pouvoirs sont séparés","Oui, tous les pouvoirs","Oui, sauf la justice","Oui, pendant 5 ans"],"La séparation des pouvoirs limite le président."),
+ Q("Qui est le préfet ?",["Le représentant de l'État dans le département","Le chef de la commune","Un juge","Un député"],"Le préfet est le représentant de l'État."),
+ Q("Quel est le rôle du Parlement ?",["Voter les lois et contrôler le gouvernement","Juger les criminels","Diriger l'armée","Nommer les préfets"],"Le Parlement légifère et contrôle le gouvernement."),
+ Q("Quel est le régime politique de la France aujourd'hui ?",["La Ve République","Une monarchie","Une dictature","Un empire"],"La France est sous la Ve République."),
+ Q("Combien d'États font partie de l'Union européenne au 1er janvier 2025 ?",["27","28","25","30"],"L'UE compte 27 États membres."),
+ Q("Quel État n'est pas membre de l'Union européenne ?",["La Suisse","La France","L'Allemagne","L'Italie"],"La Suisse n'est pas membre de l'UE."),
+ Q("Quelle condition est nécessaire pour voter aux élections européennes ?",["Être citoyen de l'Union européenne, majeur et inscrit","Être français uniquement","Payer une taxe","Habiter à Bruxelles"],"Tout citoyen de l'UE majeur et inscrit peut voter."),
+ Q("À quelle fréquence les élections européennes sont-elles organisées ?",["Tous les 5 ans","Tous les ans","Tous les 7 ans","Tous les 10 ans"],"Les eurodéputés sont élus pour 5 ans."),
+ Q("Quel pays est un pays fondateur de l'Union européenne ?",["La France","L'Espagne","La Pologne","La Suède"],"Pays fondateurs (1957) : France, Allemagne, Italie, Belgique, Pays-Bas, Luxembourg."),
+ Q("Quelle est la monnaie utilisée en France ?",["L'euro","Le franc","La livre","Le dollar"],"La monnaie est l'euro."),
+ Q("Qui élit les députés européens ?",["Les citoyens de l'Union européenne","Les gouvernements","Le président","Les maires"],"Les citoyens élisent les députés européens au suffrage direct."),
+ Q("Quand célèbre-t-on la journée de l'Europe ?",["Le 9 mai","Le 14 juillet","Le 1er janvier","Le 8 mai"],"La journée de l'Europe est le 9 mai."),
+ /* extras */
+ Q("Comment s'appelle le chef du gouvernement ?",["Le Premier ministre","Le président","Le préfet","Le maire"],"Le Premier ministre dirige le gouvernement."),
+ Q("Combien de sénateurs composent le Sénat ?",["348","577","100","925"],"Le Sénat compte 348 sénateurs."),
+ Q("Le maire est élu par :",["le conseil municipal","le préfet","le président","les habitants directement"],"Les habitants élisent le conseil municipal, qui élit le maire."),
+ Q("Le vote en France est :",["secret","public","obligatoire","payant"],"Le vote est secret (et libre, non obligatoire)."),
+ Q("Qui peut dissoudre l'Assemblée nationale ?",["Le président de la République","Le Premier ministre","Le Sénat","Le maire de Paris"],"Le président peut dissoudre l'Assemblée nationale."),
+ Q("Combien y a-t-il de régions en France métropolitaine ?",["13","18","22","27"],"13 régions en métropole (18 avec l'outre-mer)."),
+]);
+
+/* ---- THÈME 3 : Droits et devoirs ---- */
+add(2,[
+ Q("Comment s'appelle la Constitution actuelle de la France ?",["La Constitution de la Ve République","La Déclaration des droits de l'homme","Le Code civil","La Charte de l'environnement"],"C'est la Constitution de la Ve République (1958)."),
+ Q("Comment s'appelle le texte qui énonce les droits fondamentaux des personnes en France ?",["La Déclaration des droits de l'homme et du citoyen","Le code de la route","Un contrat de travail","Le règlement intérieur"],"La DDHC de 1789 énonce les droits fondamentaux."),
+ Q("Concernant les droits individuels, quelle proposition est correcte ?",["Chaque personne a des droits fondamentaux garantis par la loi","Les droits dépendent de la richesse","Seuls les hommes ont des droits","Les droits n'existent pas"],"Les droits fondamentaux sont garantis à toute personne."),
+ Q("De quelle année date la Déclaration des droits de l'homme et du citoyen ?",["1789","1958","1848","1905"],"La DDHC date de 1789."),
+ Q("Lequel de ces droits est un droit fondamental ?",["La liberté d'expression","Le droit d'insulter autrui","Le droit de ne pas payer d'impôts","Le droit de voler"],"La liberté d'expression est un droit fondamental."),
+ Q("Parmi ces textes, lequel garantit les droits et libertés en France ?",["La Déclaration des droits de l'homme et du citoyen","Le code de la route","Un contrat de travail","Le règlement d'un immeuble"],"La DDHC garantit les droits et libertés."),
+ Q("Qu'est-ce que la liberté d'expression ?",["Le droit d'exprimer ses opinions dans le respect de la loi","Le droit de tout dire sans aucune limite","Le droit de mentir devant la justice","Le droit de se taire uniquement"],"On peut exprimer ses idées, sans injure ni incitation à la haine."),
+ Q("Quel droit permet à une personne de se défendre devant la justice ?",["Le droit à un procès équitable et à un avocat","Le droit de fuir","Le droit de se venger","Aucun droit"],"Les droits de la défense garantissent un procès équitable."),
+ Q("Quel est le texte fondateur établissant les droits et devoirs de chaque citoyen ?",["La Déclaration des droits de l'homme et du citoyen","Le Code civil","La Marseillaise","Le traité de Rome"],"La DDHC de 1789 est ce texte fondateur."),
+ Q("Quel texte a été adopté pendant la Révolution française ?",["La Déclaration des droits de l'homme et du citoyen","La Constitution de 1958","La loi de 1905","Le traité de Maastricht"],"La DDHC a été adoptée en 1789."),
+ Q("Quelle liberté permet à une personne de ne pas avoir de religion ?",["La liberté de conscience","La liberté de circulation","La liberté de commerce","La liberté de la presse"],"La liberté de conscience inclut le droit de ne pas croire."),
+ Q("Une femme peut avorter :",["oui, l'IVG est un droit encadré par la loi","non, c'est interdit","seulement avec l'accord de son mari","seulement à l'étranger"],"L'IVG est un droit, dans les conditions prévues par la loi."),
+ Q("Est-il toujours possible de divorcer ?",["Oui, le divorce est un droit","Non, jamais","Seulement pour les hommes","Seulement après 20 ans de mariage"],"Le divorce est possible."),
+ Q("La peine de mort est :",["abolie en France","autorisée pour les crimes graves","décidée par le président","appliquée par le préfet"],"La peine de mort est abolie depuis 1981."),
+ Q("Concernant les limites aux libertés individuelles, quelle proposition est correcte ?",["Les libertés sont limitées par la loi et le respect d'autrui","Il n'existe aucune limite","Elles dépendent du maire","Elles n'existent pas"],"Ma liberté s'arrête là où commence celle des autres."),
+ Q("En France, est-ce légal d'être marié à plusieurs personnes en même temps ?",["Non, la polygamie est interdite","Oui","Oui, avec autorisation","Seulement à l'étranger"],"La polygamie est interdite en France."),
+ Q("Faut-il réduire ses déchets ?",["Oui, pour protéger l'environnement","Non, c'est inutile","Seulement les entreprises","Cela n'a aucun effet"],"Réduire ses déchets protège l'environnement."),
+ Q("Jeter une bouteille dans la rue est :",["interdit et passible d'une amende","autorisé","recommandé","sans importance"],"Le dépôt d'ordures sur la voie publique est puni."),
+ Q("Pourquoi les libertés individuelles peuvent-elles être limitées ?",["Pour protéger les autres et l'ordre public","Pour punir les pauvres","Pour favoriser l'État","Sans aucune raison"],"Les limites protègent autrui et l'ordre public."),
+ Q("Que doit faire une personne en cas d'accident ?",["Porter assistance et appeler les secours","Partir discrètement","Filmer la scène","Ne rien faire"],"La non-assistance à personne en danger est punie."),
+ Q("Que permet la citoyenneté française ?",["De voter et de participer à la vie démocratique","De ne pas payer d'impôts","D'ignorer la loi","De voyager gratuitement"],"La citoyenneté donne des droits civiques (voter, être élu)."),
+ Q("Que risque une personne qui ne respecte pas la loi ?",["Une sanction prévue par la loi","Rien du tout","Une récompense","Un simple avertissement systématique"],"Le non-respect de la loi expose à des sanctions."),
+ Q("Quel est le rôle de la gendarmerie ?",["Assurer la sécurité et faire respecter la loi","Voter les lois","Juger les accusés","Soigner les malades"],"La gendarmerie assure la sécurité (souvent en zone rurale)."),
+ Q("Quel est le rôle de la police ?",["Protéger les personnes et faire respecter la loi","Voter les lois","Juger les accusés","Soigner les malades"],"La police protège les personnes et les biens."),
+ Q("Qu'est-ce qu'une infraction ?",["Un acte interdit et puni par la loi","Une simple opinion","Un impôt","Un droit fondamental"],"Une infraction est un acte interdit par la loi."),
+ Q("Comment peut-on réduire ses déchets ?",["En triant, en recyclant et en réutilisant","En les brûlant dans la rue","En les jetant dans la nature","En achetant davantage"],"Trier, recycler, réutiliser, composter."),
+ Q("Déposer une machine à laver cassée sur le trottoir est :",["interdit (dépôt sauvage puni)","autorisé","recommandé","gratuit et sans risque"],"C'est un dépôt sauvage, puni par la loi (déchèterie ou encombrants)."),
+ Q("En quoi consiste la traite des êtres humains ?",["Exploiter des personnes par la force ou la contrainte (un crime)","Un commerce légal","Un type de voyage","Un contrat de travail"],"C'est un crime : exploitation de personnes."),
+ Q("Que doit faire une victime de violences ?",["Demander de l'aide et porter plainte auprès de la police","Se taire","Se venger elle-même","Quitter le pays"],"Demander de l'aide (police 17, 3919 pour les violences conjugales) et porter plainte."),
+ Q("Quelle est l'infraction la plus grave ?",["Le crime","La contravention","Le délit mineur","Le simple retard"],"Du moins grave au plus grave : contravention, délit, crime."),
+ /* extras */
+ Q("Payer ses impôts est :",["un devoir","interdit","facultatif","réservé aux riches"],"Payer l'impôt est un devoir civique."),
+ Q("A-t-on le droit de manifester en France ?",["Oui, en respectant la loi (déclaration préalable)","Non, jamais","Seulement les élus","Seulement à Paris"],"La liberté de manifester est garantie, dans le cadre de la loi."),
+ Q("Le harcèlement (au travail, à l'école) est :",["interdit et puni par la loi","toléré","un droit","sans conséquence"],"Le harcèlement est une infraction."),
+ Q("Quel est le numéro européen d'urgence ?",["Le 112","Le 15","Le 17","Le 18"],"Le 112 fonctionne partout dans l'Union européenne."),
+ Q("La discrimination (origine, sexe, religion, handicap…) est :",["interdite et punie par la loi","autorisée dans le privé","laissée au choix de chacun","sans importance"],"Toute discrimination est interdite."),
+ Q("L'instruction des enfants est :",["un droit et une obligation","facultative","payante","réservée aux Français"],"L'instruction est obligatoire de 3 à 16 ans."),
+]);
+
+/* ---- THÈME 4 : Histoire, géographie et culture ---- */
+add(3,[
+ Q("En quelle année a débuté la Révolution française ?",["1789","1815","1848","1914"],"La Révolution française débute en 1789."),
+ Q("Qui était Napoléon Ier ?",["Un empereur des Français","Un roi du Moyen Âge","Un président de la République","Un peintre célèbre"],"Napoléon Ier fut empereur des Français."),
+ Q("Lequel de ces personnages historiques est français ?",["Charles de Gaulle","Winston Churchill","George Washington","Jules César"],"Charles de Gaulle est français ; les autres non."),
+ Q("Dans quelle République est-on aujourd'hui ?",["La Ve République","La IIIe République","La IVe République","La VIe République"],"Nous sommes sous la Ve République."),
+ Q("Qu'est-ce que la Shoah ?",["Le génocide des Juifs par les nazis","Une grande bataille","Une loi sociale","Un traité de paix"],"La Shoah est l'extermination des Juifs par les nazis (1939-1945)."),
+ Q("Quel pays ou région du monde a été colonisé par la France ?",["L'Algérie","Le Japon","Le Brésil","La Russie"],"L'Algérie a été colonisée par la France."),
+ Q("Qui a rendu l'école gratuite, laïque et obligatoire ?",["Jules Ferry","Napoléon","Charles de Gaulle","Victor Hugo"],"Les lois de Jules Ferry (années 1880)."),
+ Q("Quand a eu lieu la Seconde Guerre mondiale ?",["1939-1945","1914-1918","1870-1871","1945-1950"],"La Seconde Guerre mondiale : 1939-1945."),
+ Q("Quand a eu lieu la Première Guerre mondiale ?",["1914-1918","1939-1945","1789-1799","1900-1910"],"La Première Guerre mondiale : 1914-1918."),
+ Q("En quelle année a été créée la Communauté économique européenne (CEE) ?",["1957","1992","1945","1968"],"La CEE est créée en 1957 (traité de Rome)."),
+ Q("Le 11 novembre est un jour férié. À quoi correspond cette date ?",["À l'armistice de 1918","À la fin de la Seconde Guerre mondiale","À la fête nationale","À la Révolution"],"Le 11 novembre 1918 : armistice de la Première Guerre mondiale."),
+ Q("Qui a été le premier Président élu sous la Ve République ?",["Charles de Gaulle","François Mitterrand","Georges Pompidou","Jacques Chirac"],"Charles de Gaulle est le premier président de la Ve République."),
+ Q("En quelle année l'esclavage a-t-il été aboli définitivement en France ?",["1848","1789","1905","1944"],"Abolition définitive de l'esclavage en 1848."),
+ Q("Depuis quelle année l'école publique est-elle gratuite ?",["1881","1789","1958","1905"],"L'école publique est gratuite depuis 1881 (lois Ferry)."),
+ Q("Combien y a-t-il eu de républiques en France ?",["Cinq","Trois","Deux","Dix"],"La France en est à sa cinquième République."),
+ Q("Qui était le roi de France au moment de la Révolution française ?",["Louis XVI","Louis XIV","François Ier","Henri IV"],"Louis XVI régnait en 1789."),
+ Q("Qui a fondé la Ve République ?",["Charles de Gaulle","Napoléon","Jules Ferry","François Mitterrand"],"Charles de Gaulle a fondé la Ve République en 1958."),
+ Q("Que célèbre-t-on le 14 juillet ?",["La fête nationale","Noël","L'armistice","La fête du Travail"],"Le 14 juillet est la fête nationale."),
+ Q("Quelle guerre a eu lieu entre 1914 et 1918 ?",["La Première Guerre mondiale","La Seconde Guerre mondiale","La guerre de Cent Ans","La guerre d'Algérie"],"1914-1918 : Première Guerre mondiale."),
+ Q("Pourquoi l'année 1958 est-elle importante pour la France ?",["C'est la naissance de la Ve République","C'est la fin de la guerre","C'est la Révolution","C'est l'abolition de l'esclavage"],"En 1958 naît la Ve République (nouvelle Constitution)."),
+ Q("Quel fleuve coule en France ?",["La Seine","La Tamise","Le Danube","Le Nil"],"La Seine est un fleuve français (aussi Loire, Garonne, Rhône)."),
+ Q("Quelle ville est française ?",["Marseille","Berlin","Madrid","Rome"],"Marseille est une ville française."),
+ Q("Quel océan borde la côte ouest française ?",["L'océan Atlantique","L'océan Pacifique","L'océan Indien","La mer Noire"],"La façade ouest est bordée par l'Atlantique."),
+ Q("Qu'est-ce que Paris ?",["La capitale de la France","Une région","Un fleuve","Un musée"],"Paris est la capitale."),
+ Q("Quelle est la capitale de la France ?",["Paris","Lyon","Marseille","Bordeaux"],"La capitale est Paris."),
+ Q("Sur quel continent se situe la France métropolitaine ?",["L'Europe","L'Afrique","L'Asie","L'Amérique"],"La France métropolitaine est en Europe."),
+ Q("Quelle île est un département d'outre-mer français ?",["La Réunion","La Sardaigne","Chypre","Madagascar"],"La Réunion est un département d'outre-mer (DOM)."),
+ Q("Combien y a-t-il de régions en France métropolitaine ?",["13","18","22","12"],"13 régions en métropole."),
+ Q("Quelle ville est un grand port maritime ?",["Marseille","Paris","Toulouse","Strasbourg"],"Marseille est un grand port (aussi Le Havre)."),
+ Q("Quelle est la mer au sud de la France métropolitaine ?",["La mer Méditerranée","La mer du Nord","La mer Baltique","La mer Noire"],"Au sud : la mer Méditerranée."),
+ Q("Quelle ville est située au bord de la mer Méditerranée ?",["Nice","Lille","Strasbourg","Paris"],"Nice est sur la Méditerranée (aussi Marseille)."),
+ Q("Où se situe la Corse ?",["En mer Méditerranée","Dans l'océan Atlantique","Dans la Manche","Loin, en outre-mer"],"La Corse est une île de la Méditerranée."),
+ Q("Quelle chaîne de montagnes est située entre la France et l'Italie ?",["Les Alpes","Les Pyrénées","Le Jura","Les Vosges"],"Les Alpes séparent la France de l'Italie ; les Pyrénées, de l'Espagne."),
+ Q("Qui était Molière ?",["Un auteur de théâtre","Un peintre","Un roi","Un chanteur"],"Molière est un célèbre auteur de théâtre (comédies)."),
+ Q("Qui était Charles Baudelaire ?",["Un poète","Un peintre","Un général","Un président"],"Baudelaire, poète (Les Fleurs du mal)."),
+ Q("Qui était George Sand ?",["Une romancière","Un roi","Un peintre","Une chanteuse"],"George Sand est une femme écrivain (romancière)."),
+ Q("Qui était Simone de Beauvoir ?",["Une écrivaine et philosophe","Une reine","Une actrice","Une peintre"],"Simone de Beauvoir, écrivaine et philosophe féministe."),
+ Q("Qui était Albert Camus ?",["Un écrivain","Un peintre","Un musicien","Un roi"],"Albert Camus, écrivain, prix Nobel de littérature."),
+ Q("Qui était Paul Cézanne ?",["Un peintre","Un écrivain","Un roi","Un chanteur"],"Cézanne est un peintre."),
+ Q("Qui était Marc Chagall ?",["Un peintre","Un écrivain","Un président","Un sportif"],"Chagall est un peintre."),
+ Q("Qui était Joséphine Baker ?",["Une artiste et résistante, entrée au Panthéon","Une reine","Une scientifique","Une sportive"],"Artiste et résistante, elle est entrée au Panthéon en 2021."),
+ Q("Qui était une chanteuse française célèbre ?",["Édith Piaf","Simone de Beauvoir","Marie Curie","George Sand"],"Édith Piaf, célèbre chanteuse française."),
+ Q("Qu'est-ce que le Louvre ?",["Un musée","Un château royal encore habité","une église","un théâtre"],"Le Louvre est un grand musée à Paris."),
+ Q("Qui était Jean de la Fontaine ?",["Un auteur de fables","Un peintre","Un roi","Un explorateur"],"La Fontaine, célèbre pour ses Fables."),
+ Q("Quel écrivain est français ?",["Victor Hugo","William Shakespeare","Miguel de Cervantès","Goethe"],"Victor Hugo est un écrivain français."),
+ Q("Dans quelle ville se trouve la tour Eiffel ?",["Paris","Lyon","Marseille","Nice"],"La tour Eiffel est à Paris."),
+ Q("Quand célèbre-t-on Noël ?",["Le 25 décembre","Le 1er janvier","Le 14 juillet","Le 1er novembre"],"Noël se célèbre le 25 décembre."),
+ /* extras */
+ Q("Qui a écrit La Marseillaise ?",["Rouget de Lisle","Victor Hugo","Napoléon","Molière"],"La Marseillaise a été composée par Rouget de Lisle en 1792."),
+ Q("Qui était Marie Curie ?",["Une scientifique, deux fois prix Nobel","Une reine","Une chanteuse","Une peintre"],"Marie Curie, scientifique, prix Nobel de physique puis de chimie."),
+ Q("Quelle chaîne de montagnes sépare la France de l'Espagne ?",["Les Pyrénées","Les Alpes","Le Jura","Les Vosges"],"Les Pyrénées séparent la France de l'Espagne."),
+ Q("Quel fleuve traverse Paris ?",["La Seine","La Loire","Le Rhône","La Garonne"],"La Seine traverse Paris."),
+ Q("Quel pays a une frontière avec la France ?",["L'Allemagne","Le Portugal","La Grèce","La Norvège"],"L'Allemagne est frontalière (aussi Belgique, Espagne, Italie, Suisse…)."),
+ Q("Que représente le drapeau de l'Union européenne ?",["Un cercle de douze étoiles dorées sur fond bleu","Trois bandes bleu-blanc-rouge","Une étoile rouge","Un aigle"],"Douze étoiles dorées en cercle sur fond bleu."),
+]);
+
+/* ---- THÈME 5 : Vivre dans la société française ---- */
+add(4,[
+ Q("Quel numéro d'urgence permet d'appeler le SAMU ?",["Le 15","Le 17","Le 18","Le 112"],"Le SAMU (urgences médicales) : le 15."),
+ Q("Quel numéro d'urgence permet d'appeler les pompiers ?",["Le 18","Le 15","Le 17","Le 119"],"Les pompiers : le 18."),
+ Q("Après avoir obtenu le permis de conduire, que faut-il faire pour conduire sa voiture ?",["Assurer son véhicule","Repasser le permis chaque année","Payer une taxe au maire","Rien de plus"],"L'assurance du véhicule est obligatoire."),
+ Q("À quelles conditions un mariage est-il reconnu juridiquement ?",["Être célébré à la mairie par un officier d'état civil","Être célébré à l'église","Être déclaré sur internet","Avoir cinq témoins"],"Seul le mariage civil (mairie) a une valeur juridique."),
+ Q("Quand faut-il déclarer son enfant au service d'état civil de la mairie ?",["Dans les cinq jours suivant la naissance","Dans l'année","Avant la naissance","Ce n'est pas obligatoire"],"La déclaration de naissance se fait sous cinq jours."),
+ Q("Le travail non déclaré est :",["illégal","autorisé","recommandé","sans risque"],"Le travail « au noir » est illégal."),
+ Q("Que doit faire un employeur pour fixer un salaire ?",["Respecter au minimum le SMIC","Payer ce qu'il veut","Demander l'accord du préfet","Ne rien payer la première année"],"Le salaire ne peut être inférieur au SMIC."),
+ Q("Qu'est-ce que le SMIC ?",["Le salaire minimum légal","Un impôt","Une prime de Noël","Une pension de retraite"],"Le SMIC est le salaire minimum."),
+ Q("Quelle est la première démarche pour chercher un emploi ?",["S'inscrire à France Travail","Créer une entreprise","Acheter un local","Attendre une offre"],"On s'inscrit à France Travail (ex-Pôle emploi)."),
+ Q("Quelle est la durée légale du temps de travail par semaine ?",["35 heures","40 heures","30 heures","39 heures"],"La durée légale est de 35 heures par semaine."),
+ Q("Qui est aidé par France Travail ?",["Les personnes qui cherchent un emploi","Les retraités","Les enfants","Les touristes"],"France Travail accompagne les demandeurs d'emploi."),
+ Q("Une personne étrangère en situation régulière peut créer son entreprise :",["oui, si elle est en situation régulière","non, jamais","seulement après dix ans","seulement les Français"],"C'est possible avec un titre de séjour le permettant."),
+ Q("Une femme peut-elle créer son entreprise ?",["Oui, comme un homme","Non","Avec l'accord de son mari","Seulement dans certains métiers"],"L'égalité s'applique : oui, sans condition de sexe."),
+ Q("À partir de quel âge un mineur peut-il travailler ?",["16 ans","18 ans","14 ans","12 ans"],"En principe 16 ans (dérogations encadrées avant)."),
+ Q("Auprès de quel organisme faut-il demander le remboursement des frais de santé ?",["L'Assurance Maladie (Sécurité sociale)","La mairie","La préfecture","France Travail"],"C'est l'Assurance Maladie (CPAM)."),
+ Q("Qu'est-ce qu'un numéro d'urgence ?",["Un numéro gratuit pour appeler les secours","Un numéro payant","Un numéro de la mairie","Un numéro commercial"],"Les numéros d'urgence (15, 17, 18, 112) sont gratuits."),
+ Q("Concernant l'accès aux soins, quelle proposition est correcte ?",["Toute personne a le droit d'être soignée","Seuls les riches sont soignés","Il faut toujours payer d'avance","L'hôpital est interdit aux étrangers"],"L'accès aux soins est un droit."),
+ Q("En cas de problème de santé non urgent, à qui faut-il s'adresser en premier ?",["Au médecin traitant","Aux urgences de l'hôpital","Aux pompiers","Au préfet"],"On consulte d'abord son médecin traitant."),
+ Q("Quel est le rôle du médecin traitant ?",["Suivre le patient et coordonner ses soins","Faire les opérations","Vendre des médicaments","Juger les litiges"],"Le médecin traitant assure le suivi et oriente vers les spécialistes."),
+ Q("Dans quelles situations doit-on se rendre aux urgences de l'hôpital ?",["En cas d'urgence vitale ou de danger grave","Pour un simple rhume","Pour un rendez-vous de routine","Pour renouveler une ordonnance"],"Les urgences sont pour les situations graves/vitales."),
+ Q("Quel est l'objectif des vaccinations obligatoires ?",["Protéger la santé individuelle et collective","Gagner de l'argent","Contrôler la population","Aucun objectif précis"],"La vaccination protège chacun et limite la propagation des maladies."),
+ Q("À quoi sert la carte Vitale ?",["À se faire rembourser ses frais de santé","À voter","À conduire","À voyager à l'étranger"],"La carte Vitale atteste des droits à l'Assurance Maladie."),
+ Q("À quoi sert une mutuelle santé ?",["À compléter les remboursements de la Sécurité sociale","À remplacer le salaire","À payer les impôts","À voter"],"La mutuelle complète le remboursement de la Sécurité sociale."),
+ Q("Jusqu'à quel âge l'école est-elle obligatoire ?",["16 ans","18 ans","14 ans","12 ans"],"L'instruction est obligatoire de 3 à 16 ans."),
+ Q("L'autorité parentale prévoit l'obligation :",["de protéger, éduquer et entretenir l'enfant","de le faire travailler","de choisir sa profession","de payer ses amendes plus tard"],"Les parents doivent protéger, éduquer et entretenir l'enfant."),
+ Q("Pour qui l'école est-elle obligatoire ?",["Pour tous les enfants de 3 à 16 ans","Seulement les enfants français","Seulement les garçons","Seulement à Paris"],"L'instruction est obligatoire pour tous les enfants de 3 à 16 ans."),
+ Q("Quel diplôme obtient-on à la fin du lycée ?",["Le baccalauréat","Le brevet","La licence","Le doctorat"],"Le lycée se conclut par le baccalauréat."),
+ Q("Dans quel établissement vont les élèves après l'école élémentaire ?",["Au collège","À l'université","Directement au lycée","À l'école maternelle"],"Après l'élémentaire vient le collège."),
+ Q("Un enfant inscrit à l'école :",["doit suivre les cours avec assiduité","peut venir quand il veut","paie des frais de scolarité","choisit librement ses matières"],"L'assiduité scolaire est obligatoire."),
+ Q("Les enfants qui ne parlent pas français :",["sont accueillis et aidés pour apprendre le français","sont refusés à l'école","doivent payer un supplément","attendent un an avant d'entrer"],"Des dispositifs d'accueil aident à apprendre le français."),
+ /* extras */
+ Q("Quel numéro permet d'appeler la police (police secours) ?",["Le 17","Le 15","Le 18","Le 119"],"Police secours : le 17."),
+ Q("À partir de quel âge devient-on majeur en France ?",["18 ans","16 ans","21 ans","20 ans"],"La majorité est fixée à 18 ans."),
+ Q("Où demande-t-on une carte nationale d'identité ?",["En mairie","À la préfecture de police uniquement","À France Travail","Au commissariat seulement"],"La demande se fait en mairie (équipée du dispositif)."),
+ Q("Quel organisme verse les allocations familiales ?",["La CAF","France Travail","La préfecture","Le Sénat"],"La CAF (Caisse d'allocations familiales) verse les prestations familiales."),
+ Q("À quel âge un enfant peut-il entrer à l'école maternelle ?",["Dès 3 ans","Dès 6 ans","Dès 2 mois","Dès 7 ans"],"L'école est obligatoire dès 3 ans (maternelle)."),
+ Q("Le contrat de travail à durée déterminée (CDD) doit être :",["écrit","seulement oral","validé par le maire","signé par un juge"],"Le CDD doit obligatoirement être écrit."),
+]);
+
+/* ============ ENGINE ============ */
+/* ===== Questions supplémentaires · source : ensemble-en-france.org ===== */
+function QZ(q,o,e,z){return {q,o,e,z};}
+
+add(3,[
+ QZ("Pendant quelle période la France a-t-elle connu l'Occupation et le régime de Vichy ?",["De 1940 à 1944","De 1914 à 1918","De 1962 à 1968","De 1870 à 1880"],"Occupation nazie et régime de Vichy (collaboration). En 1995, le président Chirac a reconnu la responsabilité de la France dans la Shoah.","1940至1944年是纳粹占领时期与维希政权（对纳粹合作）。1995年希拉克总统承认了法国在浩劫（Shoah）中的责任。"),
+ QZ("Quel fleuve prend sa source en Suisse et se jette dans la mer Méditerranée ?",["Le Rhône","La Seine","La Loire","La Garonne"],"La Seine se jette dans la Manche ; la Loire est le plus long fleuve coulant entièrement en France ; la Garonne prend sa source en Espagne.","罗讷河发源于瑞士，注入地中海。塞纳河注入英吉利海峡；卢瓦尔河是完全在法国境内流淌的最长河流；加龙河发源于西班牙。"),
+ QZ("Quelle grande ville française se trouve près de la frontière belge ?",["Lille","Toulouse","Nantes","Lyon"],"Lille est au nord, près de la Belgique. Toulouse est au sud-ouest, Nantes à l'ouest (sur la Loire), Lyon au sud-est.","里尔（Lille）在北部，靠近比利时。图卢兹在西南，南特在西部（卢瓦尔河畔），里昂在东南。"),
+ QZ("Laquelle de ces réformes n'a PAS été créée par Napoléon Ier ?",["La Sécurité sociale","Le Code civil","La fonction de préfet","Les lycées"],"La Sécurité sociale a été créée en 1945. Napoléon (empereur de 1804 à 1815) a réorganisé l'État : Code civil, préfets, lycées, Banque de France.","社会保障（Sécurité sociale）创立于1945年。拿破仑（1804-1815年在位的皇帝）重组了国家：民法典、省长制、高中、法兰西银行等。"),
+ QZ("Parmi les départements et régions d'outre-mer, lequel se situe en Amérique du Sud ?",["La Guyane","La Martinique","La Guadeloupe","Mayotte"],"La Guyane est en Amérique du Sud. La Martinique et la Guadeloupe sont aux Caraïbes ; Mayotte et la Réunion dans l'océan Indien.","圭亚那（Guyane）位于南美洲。马提尼克和瓜德罗普在加勒比海；马约特和留尼汪在印度洋。"),
+ QZ("Quel président a fait abolir la peine de mort en 1981 ?",["François Mitterrand","Charles de Gaulle","Valéry Giscard d'Estaing","François Hollande"],"C'était un engagement de campagne de Mitterrand ; son ministre de la Justice Robert Badinter a porté la loi (il repose au Panthéon).","密特朗废除了死刑，这是他的竞选承诺；他的司法部长罗贝尔·巴丹戴尔（现安葬于先贤祠）推动了该法案。"),
+ QZ("Quel écrivain français du XIXe siècle a écrit « Les Misérables » ?",["Victor Hugo","Émile Zola","Marcel Proust","Honoré de Balzac"],"Victor Hugo, l'un des plus grands écrivains de langue française : « Ouvrir une école, c'est fermer une prison ».","维克多·雨果，法语文学最伟大的作家之一：「开一所学校，就是关一座监狱」。"),
+ QZ("Quel monument parisien a été en partie détruit par un incendie en 2019 ?",["Notre-Dame de Paris","Le Sacré-Cœur","L'Opéra Garnier","Le Panthéon"],"La cathédrale Notre-Dame de Paris. Le Panthéon est un monument funéraire honorant les grandes personnalités de l'histoire de France.","巴黎圣母院（Notre-Dame）。先贤祠（Panthéon）是纪念法国历史名人的陵墓。"),
+ QZ("Quel monument classé à l'UNESCO, en Normandie, est entouré par la mer à marée haute ?",["Le Mont-Saint-Michel","L'île de la Cité","La basilique de Lisieux","La montagne Sainte-Geneviève"],"Le Mont-Saint-Michel, petite commune sur un rocher, célèbre pour son abbaye et sa baie aux plus fortes marées d'Europe.","圣米歇尔山（Mont-Saint-Michel），坐落在一块岩石上的小镇，以修道院和欧洲潮差最大的海湾闻名。"),
+ QZ("Laquelle de ces spécialités culinaires vient de Bretagne ?",["Le caramel au beurre salé","La choucroute","Le cassoulet","La bouillabaisse"],"Le caramel au beurre salé et les crêpes sont bretons. La choucroute vient d'Alsace, le cassoulet du Sud-Ouest, la bouillabaisse de Marseille.","咸黄油焦糖和可丽饼是布列塔尼特产。酸菜来自阿尔萨斯，卡苏莱来自西南，普罗旺斯鱼汤来自马赛。"),
+ QZ("Lequel de ces châteaux n'est PAS un château de la Loire ?",["Le château de Versailles","Le château de Chambord","Le château d'Azay-le-Rideau","Le château de Blois"],"Versailles (et Vincennes) se trouvent près de Paris. Les châteaux de la Loire symbolisent la Renaissance française (XVe-XVIe s.).","凡尔赛宫（及万塞讷城堡）在巴黎附近。卢瓦尔河谷城堡是法国文艺复兴（15-16世纪）的象征。"),
+ QZ("Lequel de ces peintres n'est PAS un impressionniste ?",["Jacques-Louis David","Claude Monet","Auguste Renoir","Berthe Morisot"],"David est un peintre néo-classique. Monet, Renoir et Morisot sont des impressionnistes (fin du XIXe siècle).","大卫（David）是新古典主义画家。莫奈、雷诺阿、莫里索是印象派画家（19世纪末）。"),
+ QZ("Quelle spécialité mange-t-on traditionnellement à Pâques ?",["Les œufs en chocolat","La galette des rois","La bûche","Les crêpes"],"Œufs en chocolat à Pâques. Galette des rois à l'Épiphanie (vers le 6 janvier), crêpes à la Chandeleur, bûche à Noël.","复活节吃巧克力蛋。主显节（约1月6日）吃国王饼，圣烛节吃可丽饼，圣诞节吃树根蛋糕。"),
+ QZ("Quel grand festival du sud de la France célèbre le cinéma ?",["Le Festival de Cannes","Le Festival d'Avignon","Les Rencontres d'Arles","Le Carnaval de Nice"],"Cannes = cinéma (festival international). Avignon = théâtre, Arles = photographie, Nice = carnaval.","戛纳电影节（国际电影节）。阿维尼翁＝戏剧，阿尔勒＝摄影，尼斯＝狂欢节。"),
+ QZ("Quelle pâtisserie mange-t-on pour l'Épiphanie, début janvier ?",["La galette des rois","La bûche","Les œufs en chocolat","Le far breton"],"La galette des rois se mange vers le 6 janvier (Épiphanie).","国王饼（galette des rois）在1月6日左右的主显节吃。"),
+ QZ("Le français se classe au monde comme la :",["5e langue la plus parlée","1re langue la plus parlée","10e langue la plus parlée","20e langue la plus parlée"],"Environ 321 millions de francophones ; langue d'enseignement dans des dizaines d'États (Organisation internationale de la Francophonie).","法语是世界第5大语言，约有3.21亿法语使用者；是数十个国家的教学语言（国际法语组织OIF）。"),
+ QZ("Parmi ces affirmations sur le général de Gaulle, laquelle est FAUSSE ?",["Il est le premier président socialiste de la Ve République en 1981","Il appelle les Français à la résistance en 1940","Il dote la France de la bombe atomique vers 1960","Il signe le droit de vote des femmes en 1944-1945"],"De Gaulle est le premier président de la Ve République (1959-1969). Le premier président socialiste est François Mitterrand (1981).","戴高乐是第五共和国第一任总统（1959-1969）。第一位社会党总统是密特朗（1981年）。"),
+]);
+
+add(0,[
+ QZ("À quelle période de l'histoire l'image de Marianne est-elle rattachée ?",["À la Révolution française","Au règne de Napoléon","À Charlemagne","À la Ve République"],"Depuis 1789, Marianne représente la République ; son image remplace le sceau du roi sur les documents officiels.","自1789年起，玛丽安娜代表共和国；她的形象取代了官方文件上的国王印章。"),
+ QZ("À l'occasion de quelle guerre La Marseillaise a-t-elle été composée ?",["Les guerres de la Révolution (1792)","La guerre de 1870","La guerre de Cent Ans","La Première Guerre mondiale"],"Chant de guerre révolutionnaire (1792), chanté par les soldats de Marseille en marche vers Paris : d'où son nom.","革命战争时期（1792年）的战歌，由开往巴黎的马赛士兵传唱，故名《马赛曲》。"),
+ QZ("Que signifie la « neutralité » du service public ?",["Les agents publics ne montrent pas leurs convictions et traitent tous les usagers de façon égale","Les usagers ne peuvent porter aucun signe religieux","Les agents imposent leurs opinions aux usagers","Le service public est gratuit"],"C'est le principe de laïcité côté agents. Les usagers, eux, ont le droit de porter des signes religieux.","这是公职人员一方的世俗（laïcité）原则。而办事的民众有权佩戴宗教标志。"),
+ QZ("La laïcité, est-ce la même chose que l'athéisme ?",["Non : être athée c'est ne pas croire ; être laïc c'est rester neutre","Oui, c'est exactement pareil","Oui, un laïc doit être athée","Non, un laïc doit être croyant"],"On peut être croyant et laïc. Être laïc, c'est refuser de placer une croyance au-dessus d'une autre.","可以既是信徒又秉持世俗原则。世俗（laïc）意味着不把某一信仰置于其他之上，而非无神论。"),
+ QZ("Que prévoit la loi de 1905 sur la séparation des Églises et de l'État ?",["L'État est neutre, ne subventionne aucun culte, mais en garantit le libre exercice","L'État interdit toutes les religions","L'État impose une religion officielle","L'État finance une Église d'État"],"Pas de religion officielle ; l'État finance toutefois des aumôneries dans certains lieux publics (hôpitaux, prisons, armée).","没有官方宗教；但国家在某些公共场所（医院、监狱、军队）资助宗教服务（神职辅导）。"),
+]);
+
+add(1,[
+ QZ("La construction et l'entretien des lycées relèvent de :",["la région","la commune","le département","l'État seul"],"Communes → écoles ; départements → collèges ; régions → lycées (collectivités territoriales).","市镇管小学；省管初中；大区管高中（地方行政机构的分工）。"),
+ QZ("Qui gère la construction et l'entretien des collèges ?",["Le département","La région","La commune","L'État"],"Les collèges relèvent du département ; les lycées de la région ; les écoles de la commune.","初中由省管理；高中由大区管理；小学由市镇管理。"),
+ QZ("Qui finance les services publics en France ?",["Tous les contribuables (impôts directs et indirects)","Seulement les salariés","Seulement les entreprises","L'Union européenne"],"Tout le monde finance : impôts, TVA, contribution (CSG) sur les salaires, pensions, allocations…","所有人都在出资：所得税、增值税（TVA）、对工资/退休金/补助征收的社会贡献金（CSG）等。"),
+ QZ("Que signifie « État de droit » ?",["Personne n'est au-dessus de la loi ; la loi est la même pour tous","Le président est au-dessus des lois","Les ministres ne peuvent jamais être jugés","La police fixe ses propres règles"],"L'État de droit protège les droits du citoyen et empêche les abus de pouvoir : un ministre fautif peut être condamné.","法治国家保护公民权利、防止权力滥用：违法的部长也会被定罪。"),
+ QZ("Lequel de ces éléments n'est PAS caractéristique d'une démocratie ?",["L'importance du patrimoine de l'État","La séparation des pouvoirs","Le suffrage universel","La liberté d'expression"],"La richesse d'un État ne garantit pas la démocratie. La démocratie repose sur la séparation des pouvoirs, le suffrage universel, les libertés, l'indépendance de la justice.","国家的财富并不保证民主。民主建立在三权分立、普选、各项自由和司法独立之上。"),
+]);
+
+add(2,[
+ QZ("Selon la DDHC, « la liberté consiste à pouvoir faire tout ce qui… »",["ne nuit pas à autrui","nous plaît","est interdit","plaît au roi"],"Article 4 de la Déclaration de 1789 : la vie en société suppose que les libertés soient limitées par la loi.","1789年《人权宣言》第4条：社会生活意味着各人的自由受法律限制（自由＝做不损害他人的事）。"),
+ QZ("Laquelle de ces phrases est contraire à la loi et passible de sanction ?",["« Il faut massacrer les députés de ce parti »","« Le gouvernement est stupide »","« Cette religion est absurde »","« Je ne suis pas d'accord avec cette loi »"],"On peut critiquer des idées et des croyances. Mais inciter à la violence ou à la haine, insulter ou discriminer des personnes est puni.","可以批评观点和信仰。但煽动暴力或仇恨、侮辱或歧视他人会受惩处。"),
+ QZ("Quel numéro composer pour signaler une discrimination ?",["Le 3928","Le 3919","Le 17","Le 112"],"Le 3928 = discriminations (Défenseur des droits). Le 3919 = violences conjugales ; le 17 = police.","3928＝歧视举报（权利保护官）。3919＝家暴；17＝报警。"),
+ QZ("Depuis quelle année l'avortement (IVG) n'est-il plus un délit en France ?",["1975","1981","1944","2000"],"La loi Veil dépénalise l'IVG en 1975. L'IVG est prise en charge par l'Assurance maladie.","1975年韦伊法（loi Veil）将堕胎（IVG）除罪化。IVG由医保承担费用。"),
+ QZ("Le droit à l'IVG est-il inscrit dans la Constitution française ?",["Oui, depuis 2024","Non","Seulement dans une loi ordinaire","Seulement au niveau européen"],"En mars 2024, la France a inscrit la liberté de recourir à l'IVG dans sa Constitution.","2024年3月，法国将「自由选择堕胎的权利」写入宪法。"),
+ QZ("Une mineure qui demande une IVG :",["peut le faire, accompagnée d'un adulte de son choix","ne peut pas, c'est interdit aux mineures","doit obligatoirement l'accord de ses parents","doit attendre ses 18 ans"],"Il n'y a pas d'âge minimum. Une mineure peut garder le secret, mais doit être accompagnée d'une personne majeure de son choix.","没有最低年龄限制。未成年人可保密，但须由本人选择的一名成年人陪同。"),
+]);
+
+add(4,[
+ QZ("À la naissance d'un enfant, pourquoi le second parent doit-il prévenir son employeur ?",["Pour bénéficier d'un congé de naissance","Pour payer moins d'impôts","Pour obtenir la carte Vitale","Pour inscrire l'enfant à l'école"],"Toutes les démarches (mairie, Sécurité sociale, CAF, impôts) sont nécessaires ; prévenir l'employeur ouvre le droit au congé.","各项手续（市政厅、社保、家庭补助局、税务）都必须办；通知雇主是为了获得生育假。"),
+ QZ("Quelle est l'obligation du locataire d'un logement privé ?",["Souscrire une assurance habitation","Acheter le logement","Payer trois ans de loyer d'avance","Pouvoir louer sans bail"],"Le bail est obligatoire. Le locataire doit fournir une attestation d'assurance habitation à la remise des clés.","租约（bail）是强制的。租客须在交钥匙时提供住房保险证明。"),
+ QZ("Dans le parcours de soins, l'Assurance maladie rembourse une consultation à environ :",["70 %","100 %","50 %","30 %"],"70 % par l'Assurance maladie, 30 % par la complémentaire (mutuelle), moins une participation forfaitaire. Site : ameli.fr.","医保报销约70%，补充医保（mutuelle）报销30%，再扣除一笔固定自付额。官网：ameli.fr。"),
+ QZ("Quel est le site officiel de l'Assurance maladie ?",["ameli.fr","service-public.fr","france-travail.fr","impots.gouv.fr"],"Le site de l'Assurance maladie est ameli.fr (compte, remboursements, médecin traitant…).","医保官网是 ameli.fr（账户、报销、主治医生等）。"),
+ QZ("Le congé de paternité et d'accueil de l'enfant est de :",["25 jours","30 jours","11 jours","6 jours"],"25 jours, pour mieux partager les soins à l'enfant et les tâches entre les deux parents.","25天，以便父母双方更好地分担照顾孩子和家务。"),
+ QZ("Quel contrat de travail correspond à moins de 35 heures par semaine ?",["Le contrat à temps partiel","Le CDI","Le CDD","Le contrat d'intérim"],"Temps partiel = moins de 35 h. Un contrat peut être à durée indéterminée (CDI) ou déterminée (CDD, limité dans le temps).","非全日制合同＝每周少于35小时。合同可以是无固定期限（CDI）或定期（CDD，有时限）。"),
+ QZ("En cas de séparation des parents, qui décide pour les enfants ?",["Chaque parent conserve son autorité parentale","Seule la mère décide","Seul le père décide","Le juge décide de tout"],"Père et mère ont des pouvoirs égaux. En cas de conflit, un juge aux affaires familiales peut être saisi.","父母双方权利平等。发生冲突时，可请家事法官（juge aux affaires familiales）裁决。"),
+ QZ("Dans quel établissement est scolarisé un enfant de 6 à 11 ans ?",["L'école élémentaire","La maternelle","Le collège","Le lycée"],"Maternelle dès 3 ans ; élémentaire de 6 à 11 ans ; puis collège (4 ans) ; puis lycée (bac vers 18 ans).","幼儿园从3岁起；小学6至11岁；之后是初中（4年）；再到高中（约18岁参加会考）。"),
+ QZ("Pour régler gratuitement un conflit avec son employeur, quel tribunal saisir ?",["Le conseil des prud'hommes","Le préfet","Le maire","France Travail"],"Le conseil des prud'hommes traite les litiges du travail (salaire, rupture, congés, harcèlement). Les accidents du travail relèvent des tribunaux judiciaires.","劳资调解委员会（prud'hommes）处理劳动纠纷（工资、解雇、休假、骚扰）。工伤由普通司法法院处理。"),
+ QZ("France Travail propose-t-il des cours de FLE (français langue étrangère) ?",["Non, mais il oriente vers des structures locales","Oui, gratuitement","Oui, mais payants","Seulement en ligne"],"France Travail aide à l'emploi (CV, offres, allocations, formation) et donne des adresses locales pour perfectionner son français.","France Travail提供就业帮助（简历、招聘、失业补助、培训），并提供本地学法语的去处，但不开设法语（FLE）课程。"),
+ QZ("Que faut-il pour obtenir une carte Vitale ?",["Un numéro de Sécurité sociale","Un passeport","Un visa étudiant","Une carte d'électeur"],"La carte Vitale, liée au numéro de Sécurité sociale, sert au remboursement des soins.","办医保卡（carte Vitale）需要一个社会保障号；它用于看病报销。"),
+]);
+
+/* ---- Traductions chinoises 中文解释 ---- */
+const CN=[
+"1789年7月14日民众攻占巴士底狱；这是法国国庆日。",
+"玛丽安娜（Marianne）象征共和国；其他象征还有国旗、《马赛曲》、格言。",
+"平等＝在法律面前享有相同的权利和义务。",
+"这是共和国的格言。",
+"侮辱和歧视受法律惩处。",
+"平等原则禁止这类歧视。",
+"第五共和国宪法制定于1958年。",
+"法国是共和国（民主制）。",
+"三色旗是官方象征。",
+"格言出现在公共建筑上（市政厅、学校等）。",
+"官方象征：国旗、国歌、玛丽安娜、格言。",
+"法律面前人人平等，不分身份。",
+"自由要在尊重法律和他人的前提下行使。",
+"博爱＝公民之间的团结互助。",
+"高卢雄鸡是法国的象征。",
+"协会促进公民参与和互助。",
+"国歌是《马赛曲》。",
+"国旗为蓝、白、红三色。",
+"国庆日是7月14日。",
+"「劳动、家庭、祖国」是维希政权的格言，不是共和国的。",
+"宪法第二条：「共和国的语言是法语」。",
+"法语是共和国的语言。",
+"这是言论自由。",
+"它有界限：侮辱、诽谤、煽动仇恨都受惩处。",
+"蓝、白、红。",
+"这是国歌。",
+"7月14日的阅兵在香榭丽舍大街举行。",
+"玛丽安娜是共和国的拟人化象征。",
+"信仰自由受保障。",
+"「不可分割的、世俗的（laïque）、民主的和社会的」。",
+"政教分离法（世俗法）制定于1905年。",
+"世俗原则保障信仰自由和国家中立。",
+"世俗原则保障信或不信的自由。",
+"学校的世俗原则保证中立与平等。",
+"政教分离，公共领域保持中立。",
+"义务教育为3至16岁。",
+"信仰自由包含不信教的权利。",
+"5月1日是劳动节（法定假日）。",
+"玛丽安娜常戴弗里吉亚帽（bonnet phrygien）。",
+"男女平等是共和国的原则。",
+"招聘中的歧视被禁止并受惩处。",
+"公务人员在宗教问题上须保持中立。",
+"总统任命总理。",
+"议会＝国民议会＋参议院。",
+"行政权执行法律（总统＋政府）。",
+"由人民选举领导人是民主制的特征。",
+"任何人不得以不知法律为由违法；法律对所有人有效。",
+"法律适用于在法国领土上的所有人。",
+"司法裁决纠纷并保护自由。",
+"法官行使司法权。",
+"由法官（司法官）主持审判。",
+"没有人凌驾于法律之上。",
+"立法选举选出议员（députés）。",
+"国民议会有577名议员。",
+"任期6年，每3年改选一半。",
+"选出市镇议员，再由他们选出市长。",
+"选出共和国总统。",
+"18岁起拥有投票权。",
+"总统任期5年（quinquennat）。",
+"议员任期5年。",
+"参议员任期6年。",
+"行政权＝总统＋政府。",
+"须成年、具国籍（全国性选举）并已登记。",
+"已登记的成年公民（市镇/欧洲选举欧盟公民亦可）。",
+"普选＝所有公民都有投票权。",
+"政党自由参与选举表达。",
+"议员投票立法并监督行政。",
+"三权：行政、立法、司法。",
+"议会掌握立法权。",
+"由司法（法官）来制裁。",
+"议员由公民直接普选产生。",
+"议会投票通过法律。",
+"爱丽舍宫是总统的官邸。",
+"法国有101个省（départements）。",
+"省长（préfet）代表国家驻在省里。",
+"市长（maire）管理市镇。",
+"三权分立限制总统的权力。",
+"省长是国家的代表。",
+"议会立法并监督政府。",
+"法国处于第五共和国。",
+"欧盟有27个成员国。",
+"瑞士不是欧盟成员国。",
+"已登记的成年欧盟公民均可投票。",
+"欧洲议会议员任期5年。",
+"创始国（1957）：法国、德国、意大利、比利时、荷兰、卢森堡。",
+"货币是欧元。",
+"公民直接普选欧洲议会议员。",
+"欧洲日是5月9日。",
+"总理领导政府。",
+"参议院有348名参议员。",
+"居民选出市镇议会，再由其选出市长。",
+"投票是无记名的（且自由，非强制）。",
+"总统可以解散国民议会。",
+"法国本土有13个大区（含海外共18个）。",
+"这是第五共和国宪法（1958年）。",
+"1789年《人权与公民权宣言》（DDHC）阐明基本权利。",
+"基本权利对每个人都有保障。",
+"《人权宣言》定于1789年。",
+"言论自由是一项基本权利。",
+"《人权宣言》保障各项权利与自由。",
+"可以表达想法，但不得侮辱或煽动仇恨。",
+"辩护权保障公正审判。",
+"1789年《人权宣言》是这一奠基性文本。",
+"《人权宣言》于1789年通过。",
+"信仰自由包含不信教的权利。",
+"自愿终止妊娠（IVG）是法律规定范围内的权利。",
+"离婚是允许的。",
+"死刑自1981年起已废除。",
+"我的自由止于他人自由的起点。",
+"法国禁止一夫多妻。",
+"减少垃圾有助于保护环境。",
+"在公共道路上乱扔垃圾受处罚。",
+"这些限制保护他人和公共秩序。",
+"见死不救（不施救）会受处罚。",
+"公民身份赋予公民权利（投票、被选举）。",
+"不守法会受到制裁。",
+"宪兵（gendarmerie）负责安全（多在乡村地区）。",
+"警察保护人身与财产。",
+"违法行为（infraction）是法律禁止的行为。",
+"分类、回收、再利用、堆肥。",
+"这是非法倾倒，受法律惩处（应送垃圾站或大件垃圾处理）。",
+"这是犯罪：对人的剥削。",
+"求助（警察17，家暴热线3919）并报案。",
+"由轻到重：违警罪、轻罪、重罪。",
+"纳税是公民义务。",
+"在法律框架内，游行示威的自由受保障。",
+"骚扰是一种违法行为。",
+"112在整个欧盟通用。",
+"一切歧视都被禁止。",
+"义务教育为3至16岁。",
+"法国大革命始于1789年。",
+"拿破仑一世是法兰西人的皇帝。",
+"戴高乐是法国人；其他几位不是。",
+"我们处于第五共和国。",
+"浩劫（Shoah）指纳粹对犹太人的灭绝（1939-1945）。",
+"阿尔及利亚曾被法国殖民。",
+"茹费理（Jules Ferry）法案（1880年代）。",
+"第二次世界大战：1939-1945。",
+"第一次世界大战：1914-1918。",
+"欧洲经济共同体（CEE）于1957年成立（罗马条约）。",
+"1918年11月11日：第一次世界大战停战。",
+"戴高乐是第五共和国第一任总统。",
+"1848年彻底废除奴隶制。",
+"公立学校自1881年起免费（茹费理法案）。",
+"法国已是第五共和国。",
+"1789年在位的是路易十六。",
+"戴高乐于1958年创立第五共和国。",
+"7月14日是国庆日。",
+"1914-1918：第一次世界大战。",
+"1958年第五共和国诞生（新宪法）。",
+"塞纳河是法国的河流（还有卢瓦尔河、加龙河、罗讷河）。",
+"马赛是法国城市。",
+"西海岸濒临大西洋。",
+"巴黎是首都。",
+"首都是巴黎。",
+"法国本土在欧洲。",
+"留尼汪是海外省（DOM）。",
+"本土有13个大区。",
+"马赛是大港口（还有勒阿弗尔）。",
+"南面是地中海。",
+"尼斯位于地中海边（马赛亦然）。",
+"科西嘉是地中海上的岛屿。",
+"阿尔卑斯山分隔法国与意大利；比利牛斯山分隔法国与西班牙。",
+"莫里哀是著名的戏剧（喜剧）作家。",
+"波德莱尔，诗人（《恶之花》）。",
+"乔治·桑是女作家（小说家）。",
+"西蒙娜·德·波伏娃，作家、女性主义哲学家。",
+"阿尔贝·加缪，作家，诺贝尔文学奖得主。",
+"塞尚是画家。",
+"夏加尔是画家。",
+"艺术家兼抵抗运动成员，2021年入葬先贤祠。",
+"艾迪特·皮雅芙，著名法国女歌手。",
+"卢浮宫是巴黎的大型博物馆。",
+"拉封丹，以《寓言》闻名。",
+"维克多·雨果是法国作家。",
+"埃菲尔铁塔在巴黎。",
+"圣诞节在12月25日。",
+"《马赛曲》由鲁热·德·利尔于1792年创作。",
+"玛丽·居里，科学家，先后获诺贝尔物理学奖和化学奖。",
+"比利牛斯山分隔法国与西班牙。",
+"塞纳河穿过巴黎。",
+"德国与法国接壤（还有比利时、西班牙、意大利、瑞士等）。",
+"蓝底上呈圆圈排列的十二颗金色星星。",
+"SAMU（医疗急救）：拨15。",
+"消防：拨18。",
+"车辆保险是强制的。",
+"只有民事婚姻（市政厅）才具法律效力。",
+"出生申报须在五天内办理。",
+"「黑工」（未申报工作）是非法的。",
+"工资不得低于最低工资（SMIC）。",
+"SMIC是最低工资。",
+"到France Travail（原Pôle emploi）登记。",
+"法定工时为每周35小时。",
+"France Travail为求职者提供帮助。",
+"持有相应许可的合法居留者即可创业。",
+"适用平等原则：可以，不分性别。",
+"原则上16岁（之前需有受监管的例外许可）。",
+"是医疗保险（CPAM，医保）。",
+"急救号码（15、17、18、112）都是免费的。",
+"获得医疗是一项权利。",
+"先看自己的主治医生（médecin traitant）。",
+"主治医生负责跟踪病情并转诊给专科医生。",
+"急诊用于严重／危及生命的情况。",
+"疫苗保护个人并限制疾病传播。",
+"医保卡（carte Vitale）证明医保权利。",
+"补充医保（mutuelle）补足社保的报销部分。",
+"义务教育为3至16岁。",
+"父母须保护、教育并抚养孩子。",
+"所有3至16岁的儿童均须接受教育。",
+"高中以高中毕业会考（baccalauréat）结束。",
+"小学之后是初中（collège）。",
+"必须按时到校（出勤义务）。",
+"有专门的接收机制帮助学习法语。",
+"报警（police secours）：拨17。",
+"成年年龄定为18岁。",
+"在市政厅（配备相应设备）申请。",
+"家庭补助金管理局（CAF）发放家庭补助。",
+"自3岁起须入学（幼儿园）。",
+"定期合同（CDD）必须以书面形式签订。"
+];
+BANK.forEach((q,i)=>{q.id=i;if(CN[i]&&!q.z)q.z=CN[i];});
+
+let total=BANK.length;
+document.getElementById('totalQ').textContent=total;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+let tt;function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2300);}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById('v-'+v).classList.add('active');window.scrollTo({top:0,behavior:'auto'});}
+
+/* build option list with shuffled positions; returns {html, correctPos} */
+function renderQuestion(item,idx,prefix,withTheme){
+  // item.o[0] is correct; shuffle display order
+  const order=shuffle([0,1,2,3]);
+  const correctPos=order.indexOf(0);
+  const letters=['A','B','C','D'];
+  const opts=order.map((origIdx,pos)=>
+    `<div class="opt" data-pos="${pos}" data-correct="${origIdx===0?1:0}">
+       <span class="mk">${letters[pos]}</span><span>${esc(item.o[origIdx])}</span>
+     </div>`).join('');
+  return `<div class="q" id="${prefix}-${idx}" data-qid="${item.id}" data-correctpos="${correctPos}">
+    <div class="qhead"><span class="qn">${idx+1}.</span><div><div class="qt">${esc(item.q)}</div>
+    ${withTheme?`<div class="qtheme">${THEMES[item.th]}</div>`:''}</div></div>
+    ${opts}
+    <div class="expl"><div class="expl-h">💡 Explication · 解释</div><p class="expl-fr"><span class="lang fr">FR</span>${esc(item.e)}</p>${item.z?`<p class="expl-zh"><span class="lang zh">中文</span>${esc(item.z)}</p>`:""}</div>
+  </div>`;
+}
+
+/* ===== PROFILES (per-user records) ===== */
+/* Migration : l'historique existant appartient à Isa */
+(function migrateIsa(){try{
+  const ow=localStorage.getItem('civique-wrong'), ob=localStorage.getItem('civique-best');
+  if(ow!==null && localStorage.getItem('civique:Isa:wrong')===null) localStorage.setItem('civique:Isa:wrong',ow);
+  if(ob!==null && localStorage.getItem('civique:Isa:best')===null) localStorage.setItem('civique:Isa:best',ob);
+}catch(e){}})();
+const USERS=[{id:'Isa',color:'linear-gradient(135deg,#2F4DBE,#1212A8)',ini:'I'},{id:'Longhu',color:'linear-gradient(135deg,#E1000F,#A30009)',ini:'L'}];
+let CURRENT_USER='';try{CURRENT_USER=localStorage.getItem('civique-user')||'';}catch(e){}
+function uk(k){return 'civique:'+CURRENT_USER+':'+k;}
+function openGate(){document.getElementById('profileGate').classList.add('show');}
+function closeGate(){document.getElementById('profileGate').classList.remove('show');}
+function updateProfileChip(){const c=document.getElementById('profileChip');const u=USERS.find(x=>x.id===CURRENT_USER);if(u){c.style.display='flex';const av=c.querySelector('.pc-av');av.textContent=u.ini;av.style.background=u.color;c.querySelector('.pc-name').textContent=u.id;}else{c.style.display='none';}}
+function setUser(name){CURRENT_USER=name;try{localStorage.setItem('civique-user',name);}catch(e){}updateProfileChip();updateMistakeCount();closeGate();show('home');toast('档案：'+name+' · Bon courage !');}
+
+/* ===== WRONG-ANSWER TRACKING (错题) — per user ===== */
+function loadWrong(){if(!CURRENT_USER)return [];try{return JSON.parse(localStorage.getItem(uk('wrong'))||'[]');}catch(e){return [];}}
+function saveWrong(a){if(!CURRENT_USER)return;try{localStorage.setItem(uk('wrong'),JSON.stringify(a));}catch(e){}}
+function addWrong(id){const w=loadWrong();if(!w.includes(id)){w.push(id);saveWrong(w);}}
+function removeWrong(id){const w=loadWrong();if(w.includes(id)){saveWrong(w.filter(x=>x!==id));}}
+function updateMistakeCount(){const el=document.getElementById('mistakeCount');if(el)el.textContent=loadWrong().length;}
+
+/* ===== EXAM MODE ===== */
+let examQs=[],examState={},examTimerId=null,examSeconds=0;
+function startExam(n){
+  examQs=shuffle(BANK).slice(0,Math.min(n,BANK.length));
+  examState={};
+  document.getElementById('examTitle').textContent='Examen blanc · '+examQs.length+' questions';
+  const body=document.getElementById('examBody');
+  body.innerHTML=examQs.map((q,i)=>renderQuestion(q,i,'ex',true)).join('');
+  updateExamProg();
+  // timer: ~1 min per question, count up
+  examSeconds=0;clearInterval(examTimerId);
+  const tEl=document.getElementById('examTimer');
+  examTimerId=setInterval(()=>{examSeconds++;const m=Math.floor(examSeconds/60),s=examSeconds%60;tEl.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');},1000);
+  show('exam');
+}
+function updateExamProg(){document.getElementById('examProg').textContent=Object.keys(examState).length+' / '+examQs.length+' répondues';}
+document.getElementById('submitExam').addEventListener('click',()=>{
+  const answered=Object.keys(examState).length;
+  if(answered<examQs.length && !confirm(`Il reste ${examQs.length-answered} question(s) sans réponse. Corriger quand même ?`))return;
+  clearInterval(examTimerId);
+  let correct=0;
+  examQs.forEach((q,i)=>{
+    const qel=document.getElementById('ex-'+i);qel.classList.add('locked');
+    const st=examState['ex-'+i];
+    qel.querySelectorAll('.opt').forEach(o=>{
+      if(+o.dataset.correct===1)o.classList.add('ans');
+      if(st&&+o.dataset.pos===st.pos&&+o.dataset.correct===0)o.classList.add('bad');
+    });
+    if(st&&st.correct===1){correct++;removeWrong(q.id);}else{addWrong(q.id);}
+  });
+  updateMistakeCount();
+  showResult(correct,examQs.length);
+});
+
+function showResult(correct,tot){
+  document.getElementById('rScore').textContent=correct;
+  document.getElementById('rTotal').textContent=tot;
+  const pct=Math.round(correct/tot*100);
+  const pctEl=document.getElementById('rPct');
+  pctEl.textContent=pct+' % de bonnes réponses';
+  pctEl.className='pct '+(pct>=80?'good':pct>=60?'mid':'low');
+  document.getElementById('rBar').style.width=pct+'%';
+  document.getElementById('rMsg').textContent=
+    pct>=80?'Excellent niveau de maîtrise. Continuez ainsi !':
+    pct>=60?'Bon début — révisez les thèmes où vous hésitez encore.':
+    'À retravailler : reprenez les fiches par thème, puis refaites un examen blanc.';
+  // save best
+  try{const best=JSON.parse(localStorage.getItem(uk('best'))||'0');if(pct>best)localStorage.setItem(uk('best'),JSON.stringify(pct));}catch(e){}
+  document.getElementById('reviewBody').style.display='none';
+  document.getElementById('reviewBtn').textContent='Revoir mes réponses';
+  show('result');
+}
+document.getElementById('reviewBtn').addEventListener('click',()=>{
+  const rb=document.getElementById('reviewBody');
+  if(rb.style.display==='none'){
+    rb.style.display='block';
+    rb.innerHTML='<h2 style="font-size:18px;margin:24px 0 8px">Correction détaillée</h2>'+document.getElementById('examBody').innerHTML;
+    document.getElementById('reviewBtn').textContent='Masquer la correction';
+  }else{rb.style.display='none';document.getElementById('reviewBtn').textContent='Revoir mes réponses';}
+});
+document.getElementById('retryBtn').addEventListener('click',()=>startExam(examQs.length));
+
+/* ===== REVISE MODE ===== */
+function renderThemeList(){
+  const counts=THEMES.map((_,ti)=>BANK.filter(q=>q.th===ti).length);
+  document.getElementById('themes').innerHTML=THEMES.map((t,i)=>
+    `<div class="theme-row" data-t="${i}"><span class="tnum">${i+1}</span><span class="tt">${t}</span><span class="tc">${counts[i]} questions</span></div>`
+  ).join('');
+  /* theme-row clicks handled by delegation in init */
+}
+function practiceList(qs,title,sub){
+  document.getElementById('revTitle').textContent=title;
+  document.getElementById('revProg').textContent=sub;
+  const body=document.getElementById('reviseBody');
+  if(!qs.length){body.innerHTML='<div class="ex" style="text-align:center;color:var(--muted)">🎉 Aucune erreur à revoir pour le moment.<br>暂时没有错题，继续保持！</div>';show('revise');return;}
+  body.innerHTML=qs.map((q,i)=>renderQuestion(q,i,'rv',true)).join('');
+  show('revise');
+}
+function startRevise(ti){const qs=BANK.filter(q=>q.th===ti);practiceList(qs,(ti+1)+'. '+THEMES[ti],qs.length+' questions · correction immédiate');}
+function startMistakes(){const w=loadWrong();const qs=BANK.filter(q=>w.includes(q.id));practiceList(qs,'错题复习 · Mes erreurs',qs.length+' question(s) à revoir · réussissez-les pour les retirer / 答对即移除');}
+document.getElementById('revBack').addEventListener('click',()=>{show('home');document.getElementById('themeList').style.display='block';document.getElementById('themeList').scrollIntoView({behavior:'smooth'});});
+
+/* ===== HOME WIRING ===== */
+document.querySelectorAll('#modeExam .opts button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();startExam(+b.dataset.n);}));
+document.getElementById('modeExam').addEventListener('click',()=>startExam(30));
+document.getElementById('goThemes').addEventListener('click',e=>{e.stopPropagation();document.getElementById('themeList').style.display='block';document.getElementById('themeList').scrollIntoView({behavior:'smooth'});});
+document.getElementById('modeReviseCard').addEventListener('click',()=>{document.getElementById('themeList').style.display='block';document.getElementById('themeList').scrollIntoView({behavior:'smooth'});});
+document.getElementById('goMistakes').addEventListener('click',e=>{e.stopPropagation();startMistakes();});
+document.getElementById('modeMistakes').addEventListener('click',()=>startMistakes());
+document.getElementById('homeBtn').addEventListener('click',()=>{clearInterval(examTimerId);show('home');});
+
+/* ---- delegated tap handlers (robust on mobile) ---- */
+document.getElementById('examBody').addEventListener('click',e=>{
+  const opt=e.target.closest('.opt');if(!opt)return;
+  const qel=opt.closest('.q');if(!qel||qel.classList.contains('locked'))return;
+  qel.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+  opt.classList.add('sel');
+  examState[qel.id]={pos:+opt.dataset.pos,correct:+opt.dataset.correct};
+  updateExamProg();
+});
+document.getElementById('reviseBody').addEventListener('click',e=>{
+  const opt=e.target.closest('.opt');if(!opt)return;
+  const qel=opt.closest('.q');if(!qel||qel.classList.contains('locked'))return;
+  qel.classList.add('locked');opt.classList.add('sel');
+  qel.querySelectorAll('.opt').forEach(o=>{if(+o.dataset.correct===1)o.classList.add('ans');});
+  const qid=+qel.dataset.qid;
+  if(+opt.dataset.correct===0){opt.classList.add('bad');addWrong(qid);}else{removeWrong(qid);}
+  updateMistakeCount();
+});
+document.getElementById('themes').addEventListener('click',e=>{
+  const r=e.target.closest('.theme-row');if(!r)return;startRevise(+r.dataset.t);
+});
+/* profile wiring */
+document.querySelectorAll('#profileGate .profile-card').forEach(card=>card.addEventListener('click',()=>setUser(card.dataset.user)));
+document.getElementById('profileChip').addEventListener('click',openGate);
+
+renderThemeList();
+if(CURRENT_USER){updateProfileChip();}else{openGate();}
+updateMistakeCount();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "examen-civique",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "http-server . -p 3000",
+    "preview": "http-server . -p 3000",
+    "build": "echo \"No build step for plain static site\""
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
